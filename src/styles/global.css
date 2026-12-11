@@ -43,3 +43,7 @@ section { padding-block: 3.5rem; }
 
 footer.site { background: var(--ocean-dark); color: #cfe0e5; padding-block: 2rem; margin-top: 3rem; font-size: .95rem; }
 footer.site a { color: var(--sand); }
+
+.filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.filters button { border: 1px solid var(--ocean); background: white; color: var(--ocean); padding: .4rem 1rem; border-radius: 999px; cursor: pointer; font: inherit; }
+.filters button[aria-pressed='true'] { background: var(--ocean); color: white; }

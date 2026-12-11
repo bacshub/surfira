@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import LessonList from '../components/LessonList.jsx';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // Placeholder lessons: replace names, descriptions and prices with your real ones.
@@ -16,16 +17,9 @@ const lessons = [
     <p class="muted">Placeholder prices. Replace with your real lesson list.</p>
   </div>
   <section>
-    <div class="container grid">
-      {lessons.map((l) => (
-        <div class="card">
-          <h3>{l.name}</h3>
-          <p class="muted">{l.level} · {l.duration}</p>
-          <p>{l.text}</p>
-          <p class="price">{l.price}</p>
-          <a class="btn" href={`${base}/contact/`}>Enquire</a>
-        </div>
-      ))}
+    <div class="container">
+      <!-- client:load makes this React component interactive in the browser -->
+      <LessonList client:load lessons={lessons} contactHref={`${base}/contact/`} />
     </div>
   </section>
 </Layout>

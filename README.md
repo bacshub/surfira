@@ -12,3 +12,7 @@ npm run build    # production build into dist/
 ```
 
 Pages live in `src/pages/`, shared header and footer in `src/layouts/Layout.astro`, and colors and styles in `src/styles/global.css`. Text marked "Placeholder" still needs real content.
+
+### Using React
+
+React components go in `src/components/` as `.jsx` files and can be used in any `.astro` page. Add `client:load` when a component needs to be interactive in the browser (see `LessonList.jsx` on the Lessons page); leave it off and the component renders as plain HTML.
