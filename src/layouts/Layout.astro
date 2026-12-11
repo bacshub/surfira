@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'SURFIRA surf school: where the rhythm of the ocean meets mindful movement.' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/lessons/', label: 'Lessons & Prices' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+const current = Astro.url.pathname.replace(base, '') || '/';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <title>{title === 'SURFIRA' ? title : `${title} | SURFIRA`}</title>
+  </head>
+  <body>
+    <header class="site">
+      <div class="container">
+        <a class="brand" href={`${base}/`}>SURFIRA</a>
+        <nav aria-label="Main">
+          {links.map((l) => (
+            <a href={`${base}${l.href}`} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site">
+      <div class="container">
+        <p>© {new Date().getFullYear()} SURFIRA Surf School · <a href={`${base}/contact/`}>Get in touch</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

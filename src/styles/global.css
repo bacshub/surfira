@@ -1,0 +1,45 @@
+:root {
+  --ocean: #0e4d64;
+  --ocean-dark: #0a3646;
+  --sand: #f4d58d;
+  --foam: #f7f9f9;
+  --ink: #1d2b33;
+  --muted: #5b6b73;
+  --radius: 12px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--foam);
+  line-height: 1.6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+img { max-width: 100%; display: block; }
+a { color: var(--ocean); }
+.container { width: min(1100px, 100% - 2rem); margin-inline: auto; }
+
+header.site { background: var(--ocean); color: white; }
+header.site .container { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
+header.site .brand { color: white; font-weight: 700; font-size: 1.4rem; letter-spacing: .12em; text-decoration: none; }
+header.site nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+header.site nav a { color: white; text-decoration: none; opacity: .85; }
+header.site nav a:hover, header.site nav a[aria-current='page'] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
+
+.hero { background: linear-gradient(160deg, var(--ocean) 0%, #1a7a8c 100%); color: white; padding-block: 5rem; text-align: center; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0 0 1rem; }
+.hero p { font-size: 1.2rem; max-width: 40rem; margin: 0 auto 2rem; opacity: .95; }
+
+.btn { display: inline-block; background: var(--sand); color: var(--ink); padding: .8rem 1.6rem; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.btn:hover { filter: brightness(.95); }
+
+section { padding-block: 3.5rem; }
+.page-title { padding-block: 3rem 0; }
+.page-title h1 { margin: 0; font-size: 2.4rem; color: var(--ocean); }
+.grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.card { background: white; border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 2px 12px rgb(0 0 0 / .06); }
+.card h3 { margin-top: 0; color: var(--ocean); }
+.price { font-size: 1.6rem; font-weight: 700; color: var(--ocean-dark); }
+.muted { color: var(--muted); }
+.placeholder { background: #dbe7ea; border-radius: var(--radius); aspect-ratio: 16 / 9; display: grid; place-items: center; color: var(--muted); }
+
+footer.site { background: var(--ocean-dark); color: #cfe0e5; padding-block: 2rem; margin-top: 3rem; font-size: .95rem; }
+footer.site a { color: var(--sand); }
