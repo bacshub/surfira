@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+// Placeholder contact details: replace with your real ones.
+const email = 'hello@example.com';
+const phone = '+91 00000 00000';
+---
+
+<Layout title="Contact">
+  <div class="container page-title">
+    <h1>Book a lesson</h1>
+    <p class="muted">Tell us when you'd like to surf and we'll get back to you.</p>
+  </div>
+  <section>
+    <div class="container grid">
+      <div class="card">
+        <h3>Email</h3>
+        <p><a href={`mailto:${email}?subject=Surf lesson enquiry`}>{email}</a></p>
+      </div>
+      <div class="card">
+        <h3>Phone / WhatsApp</h3>
+        <p><a href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a></p>
+      </div>
+      <div class="card">
+        <h3>Find us</h3>
+        <p class="muted">Placeholder: beach name and a map link.</p>
+      </div>
+    </div>
+  </section>
+</Layout>

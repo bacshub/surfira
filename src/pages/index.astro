@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<Layout title="SURFIRA">
+  <section class="hero">
+    <div class="container">
+      <h1>Where the ocean meets mindful movement</h1>
+      <p>Surf lessons for first-timers and seasoned riders alike. Find your rhythm with the waves.</p>
+      <a class="btn" href={`${base}/contact/`}>Book a lesson</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="container grid">
+      <div class="card">
+        <h3>Beginners welcome</h3>
+        <p>Never stood on a board? We start on the sand and stay with you in the water.</p>
+      </div>
+      <div class="card">
+        <h3>Small groups</h3>
+        <p>More time with your coach and more waves for you. <span class="muted">(Placeholder: add your group size.)</span></p>
+      </div>
+      <div class="card">
+        <h3>All gear included</h3>
+        <p>Boards and wetsuits are ready when you arrive. <span class="muted">(Placeholder: confirm what's included.)</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="placeholder">Photo placeholder: a hero shot of a lesson in the water</div>
+    </div>
+  </section>
+</Layout>
