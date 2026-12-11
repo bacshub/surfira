@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { tagline } from '../data/site.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <Layout title="About">
@@ -7,15 +9,24 @@ import Layout from '../layouts/Layout.astro';
     <h1>About SURFIRA</h1>
   </div>
   <section>
-    <div class="container grid">
+    <div class="container about">
       <div>
-        <p>
+        <p class="lead">
           SURFIRA is where the rhythm of the ocean meets mindful movement. Born from a love for the waves, our surf
           community is dedicated to guiding beginners and seasoned riders alike into deeper harmony with the sea.
         </p>
-        <p class="muted">Placeholder: add your story, your coaches and where you surf.</p>
+        <p>
+          Our emblem blends flowing ocean currents, lunar balance and an upward path. It reflects our core philosophy:
+          surfing isn't just a sport, it's a journey of flow, freedom and inner alignment.
+        </p>
+        <p>
+          Whether you are catching your very first wave or refining your style on the water, SURFIRA offers
+          personalized coaching, supportive community vibes and unforgettable coastal experiences.
+        </p>
+        <p class="tagline">{tagline} Welcome to SURFIRA.</p>
+        <a class="btn" href={`${base}/contact/`}>Book a lesson</a>
       </div>
-      <div class="placeholder">Photo placeholder: the team or the beach</div>
+      <img class="emblem" src={`${base}/logo.jpg`} alt="The SURFIRA emblem: ocean currents, a crescent moon and an upward arrow" />
     </div>
   </section>
 </Layout>

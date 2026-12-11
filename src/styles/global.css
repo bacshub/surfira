@@ -47,3 +47,11 @@ footer.site a { color: var(--sand); }
 .filters { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .filters button { border: 1px solid var(--ocean); background: white; color: var(--ocean); padding: .4rem 1rem; border-radius: 999px; cursor: pointer; font: inherit; }
 .filters button[aria-pressed='true'] { background: var(--ocean); color: white; }
+
+.lead { font-size: 1.2rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .15em; font-size: .85rem; color: var(--muted); margin: 0; }
+.philosophy h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); color: var(--ocean); margin: .25rem 0 1rem; }
+.pillars { margin-block: 2rem; }
+.about { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.about .emblem { border-radius: var(--radius); max-height: 520px; object-fit: contain; margin-inline: auto; }
+.tagline { font-weight: 600; color: var(--ocean); font-size: 1.15rem; }
