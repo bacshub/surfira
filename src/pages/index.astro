@@ -7,25 +7,34 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <section class="hero">
     <div class="container">
       <h1>Where the ocean meets mindful movement</h1>
-      <p>Surf lessons for first-timers and seasoned riders alike. Find your rhythm with the waves.</p>
+      <p>Ride the current. Find your balance. Surf coaching for first-timers and seasoned riders alike.</p>
       <a class="btn" href={`${base}/contact/`}>Book a lesson</a>
     </div>
   </section>
 
-  <section>
-    <div class="container grid">
-      <div class="card">
-        <h3>Beginners welcome</h3>
-        <p>Never stood on a board? We start on the sand and stay with you in the water.</p>
+  <section class="philosophy">
+    <div class="container">
+      <p class="eyebrow">Our philosophy</p>
+      <h2>Surfing isn't just a sport. It's a journey.</h2>
+      <p class="lead">
+        SURFIRA is where the rhythm of the ocean meets mindful movement. We guide beginners and seasoned riders alike
+        into deeper harmony with the sea.
+      </p>
+      <div class="grid pillars">
+        <div class="card">
+          <h3>Flow</h3>
+          <p>Move with the ocean's currents, not against them. Every session starts with reading the water.</p>
+        </div>
+        <div class="card">
+          <h3>Freedom</h3>
+          <p>From your very first wave to refining your style, personalized coaching meets you where you are.</p>
+        </div>
+        <div class="card">
+          <h3>Alignment</h3>
+          <p>Balance on the board and off it, in a supportive community that shares the stoke.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Small groups</h3>
-        <p>More time with your coach and more waves for you. <span class="muted">(Placeholder: add your group size.)</span></p>
-      </div>
-      <div class="card">
-        <h3>All gear included</h3>
-        <p>Boards and wetsuits are ready when you arrive. <span class="muted">(Placeholder: confirm what's included.)</span></p>
-      </div>
+      <p><a href={`${base}/about/`}>Read our story →</a></p>
     </div>
   </section>
 
