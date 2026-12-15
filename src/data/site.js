@@ -1,4 +1,14 @@
 // Shared business details used across the site. Edit here, and every page updates.
+// Main SURFIRA line for calls and WhatsApp (from the opening poster).
+export const mainPhone = '+91 70218 42273';
+
+export const location = {
+  name: 'Ashwem Beach, Goa',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Ashwem+Beach+Goa',
+};
+
+export const established = 2026;
+
 export const contacts = [
   { name: 'Karthik', phone: '+91 96321 89321' },
   { name: 'Shravan', phone: '+91 63615 24288' },
@@ -14,7 +24,7 @@ export const tagline = 'Ride the current. Find your balance.';
 export const instagram = 'https://www.instagram.com/';
 
 // The WhatsApp number used for the icon on the courses page and for booking requests.
-export const bookingPhone = contacts[0].phone;
+export const bookingPhone = mainPhone;
 
 // Surfing courses shown on the Courses page. Edit names, details and prices here.
 // `slug` is used in the booking link, so keep it short and without spaces.
