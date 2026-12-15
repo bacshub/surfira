@@ -5,9 +5,11 @@ import { contacts, tel } from '../data/site.js';
 interface Props {
   title: string;
   description?: string;
+  /** Hide the top navigation bar, for pages that show the logo on their own. */
+  bare?: boolean;
 }
 
-const { title, description = 'SURFIRA surf school: where the rhythm of the ocean meets mindful movement.' } = Astro.props;
+const { title, description = 'SURFIRA surf school: where the rhythm of the ocean meets mindful movement.', bare = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const links = [
   { href: '/', label: 'Home' },
@@ -28,6 +30,7 @@ const current = Astro.url.pathname.replace(base, '') || '/';
     <title>{title === 'SURFIRA' ? title : `${title} | SURFIRA`}</title>
   </head>
   <body>
+    {!bare && (
     <header class="site">
       <div class="container">
         <a class="brand" href={`${base}/`}>SURFIRA</a>
@@ -36,8 +39,10 @@ const current = Astro.url.pathname.replace(base, '') || '/';
             <a href={`${base}${l.href}`} aria-current={current === l.href ? 'page' : undefined}>{l.label}</a>
           ))}
         </nav>
+        <a class="btn btn-small" href={`${base}/courses/`}>Book a lesson</a>
       </div>
     </header>
+    )}
     <main>
       <slot />
     </main>
