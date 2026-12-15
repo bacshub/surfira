@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { contacts, tel, whatsapp } from '../data/site.js';
+import { contacts, tel, whatsapp, mainPhone, location } from '../data/site.js';
 ---
 
 <Layout title="Contact">
@@ -10,6 +10,11 @@ import { contacts, tel, whatsapp } from '../data/site.js';
   </div>
   <section>
     <div class="container grid">
+      <div class="card">
+        <h3>SURFIRA</h3>
+        <p><a href={tel(mainPhone)}>{mainPhone}</a></p>
+        <a class="btn" href={whatsapp(mainPhone)} target="_blank" rel="noopener">WhatsApp us</a>
+      </div>
       {contacts.map((c) => (
         <div class="card">
           <h3>{c.name}</h3>
@@ -19,7 +24,8 @@ import { contacts, tel, whatsapp } from '../data/site.js';
       ))}
       <div class="card">
         <h3>Find us</h3>
-        <p class="muted">Placeholder: beach name and a map link.</p>
+        <p>{location.name}</p>
+        <a class="btn" href={location.mapUrl} target="_blank" rel="noopener">Get directions</a>
       </div>
     </div>
   </section>

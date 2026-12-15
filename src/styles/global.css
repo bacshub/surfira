@@ -55,3 +55,32 @@ footer.site a { color: var(--sand); }
 .about { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
 .about .emblem { border-radius: var(--radius); max-height: 520px; object-fit: contain; margin-inline: auto; }
 .tagline { font-weight: 600; color: var(--ocean); font-size: 1.15rem; }
+
+header.site .btn-small { padding: .5rem 1.2rem; font-size: .95rem; }
+
+/* Courses and booking pages */
+.courses-page { width: min(760px, 100% - 2rem); margin-inline: auto; padding-block: 2.5rem 1rem; text-align: center; }
+.courses-page h1 { color: var(--ocean); margin: 1.5rem 0 .25rem; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.courses-logo img { margin-inline: auto; border-radius: var(--radius); height: auto; }
+.socials { display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.socials a { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ocean); fill: white; }
+.socials a:hover { background: var(--ocean-dark); }
+.course-list { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; flex-direction: column; gap: 1rem; }
+.course { display: flex; align-items: center; gap: 1.25rem; background: var(--ocean); color: white; border-radius: 999px; padding: .9rem 1rem .9rem .9rem; text-align: left; }
+.course-badge { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--sand); color: var(--ink); display: grid; place-content: center; text-align: center; font-size: .75rem; line-height: 1.1; }
+.course-badge b { display: block; font-size: 1.4rem; }
+.course-info { flex: 1; min-width: 0; }
+.course-info h2 { margin: 0; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .03em; }
+.course-info p { margin: .2rem 0 0; font-size: .9rem; opacity: .85; }
+.course .btn { flex: none; background: white; color: var(--ocean); }
+@media (max-width: 520px) {
+  .course { border-radius: 24px; flex-wrap: wrap; }
+  .course .btn { width: 100%; text-align: center; }
+}
+.booking-form { display: flex; flex-direction: column; gap: 1rem; text-align: left; margin-top: 1.5rem; }
+.booking-form label { display: flex; flex-direction: column; gap: .35rem; font-weight: 600; }
+.booking-form input, .booking-form select { font: inherit; font-weight: 400; padding: .7rem .8rem; border: 1px solid #c5d3d8; border-radius: 8px; background: white; }
+.booking-form input:focus, .booking-form select:focus { outline: 2px solid var(--ocean); outline-offset: 1px; }
+.booking-form button { border: 0; cursor: pointer; font: inherit; font-weight: 600; align-self: flex-start; }
+.small { font-size: .85rem; margin: 0; }
+.hero-eyebrow { color: #d7eef2; margin-bottom: 1rem; }
