@@ -1,6 +1,9 @@
 // Shared business details used across the site. Edit here, and every page updates.
-// Main SURFIRA line for calls and WhatsApp (from the opening poster).
+// Main SURFIRA line for calls (from the opening poster).
 export const mainPhone = '+91 70218 42273';
+
+// SURFIRA WhatsApp number. All WhatsApp buttons and booking requests go here.
+export const whatsappPhone = '+91 90041 06620';
 
 export const location = {
   name: 'Ashwem Beach, Goa',
@@ -23,8 +26,14 @@ export const tagline = 'Ride the current. Find your balance.';
 // Instagram profile link. Replace with your real profile, e.g. https://www.instagram.com/surfira/
 export const instagram = 'https://www.instagram.com/';
 
-// The WhatsApp number used for the icon on the courses page and for booking requests.
-export const bookingPhone = mainPhone;
+// The WhatsApp number used for the icon on the courses page.
+export const bookingPhone = whatsappPhone;
+
+// Booking requests from the booking form are sent to each of these WhatsApp numbers.
+export const bookingRecipients = [
+  { name: 'SURFIRA', phone: whatsappPhone },
+  { name: 'Karthik', phone: '+91 96321 89321' },
+];
 
 // Surfing courses shown on the Courses page. Edit names, details and prices here.
 // `slug` is used in the booking link, so keep it short and without spaces.
@@ -33,7 +42,6 @@ export const courses = [
   { slug: '3-day-basic', name: '3 Day Basic Surfing Course', level: 'Beginner', days: 3, text: 'Safety, paddling and your first pop-ups, with a coach beside you in the water.' },
   { slug: '5-day-basic', name: '5 Day Basic Surfing Course', level: 'Beginner', days: 5, text: 'Go from first waves to catching white water on your own.' },
   { slug: '7-day-intermediate', name: '7 Day Intermediate Surfing Course', level: 'Intermediate', days: 7, text: 'Paddle out to the line-up, read the waves and start riding green waves.' },
-  { slug: '10-day-intermediate', name: '10 Days Intermediate Surfing Course', level: 'Intermediate', days: 10, text: 'Daily coaching to refine your turns, timing and style.' },
   { slug: 'stand-up-paddling', name: 'Learn Stand-Up Paddling', level: 'All levels', days: null, text: 'Balance, paddle technique and a calm glide along the coast.' },
 ];
 

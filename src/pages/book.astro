@@ -1,19 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { courses, bookingPhone } from '../data/site.js';
+import { courses, bookingRecipients } from '../data/site.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const waNumber = bookingPhone.replace(/\D/g, '');
 ---
 
 <Layout title="Book a course" bare>
   <div class="courses-page">
-    <a class="courses-logo" href={`${base}/`} aria-label="SURFIRA home">
-      <img src={`${base}/logo.jpg`} alt="SURFIRA" width="100" height="141" />
-    </a>
+    <div class="courses-logo">
+      <img src={`${base}/logo.png`} alt="SURFIRA" width="100" height="131" />
+    </div>
     <h1>Book your course</h1>
     <p class="muted"><a href={`${base}/courses/`}>← All courses</a></p>
 
-    <form id="booking" class="booking-form card" data-wa={waNumber}>
+    <form id="booking" class="booking-form card">
       <label>
         Course
         <select name="course" required>
@@ -37,8 +36,19 @@ const waNumber = bookingPhone.replace(/\D/g, '');
         <input name="date" type="date" required />
       </label>
       <button class="btn" type="submit">Send booking request</button>
-      <p class="muted small">This opens WhatsApp with your details filled in. Send the message and we'll confirm your slot.</p>
+      <p class="muted small">Next, you'll send your details to us on WhatsApp. We'll reply to confirm your slot.</p>
     </form>
+
+    <div id="send" class="booking-send card" hidden>
+      <h2>Almost done</h2>
+      <p>Tap each button to send your booking on WhatsApp. Your details are already filled in: just press send in WhatsApp.</p>
+      <div class="send-buttons">
+        {bookingRecipients.map((r) => (
+          <a class="btn" data-wa={r.phone.replace(/\D/g, '')} target="_blank" rel="noopener">Send to {r.name}</a>
+        ))}
+      </div>
+      <p class="muted small"><button type="button" class="link-button" id="edit">← Change my details</button></p>
+    </div>
   </div>
 </Layout>
 
@@ -46,6 +56,7 @@ const waNumber = bookingPhone.replace(/\D/g, '');
   const form = document.getElementById('booking') as HTMLFormElement;
   const course = form.elements.namedItem('course') as HTMLSelectElement;
   const date = form.elements.namedItem('date') as HTMLInputElement;
+  const send = document.getElementById('send') as HTMLDivElement;
 
   // Preselect the course from the link, e.g. /book/?course=3-day-basic
   const chosen = new URLSearchParams(location.search).get('course');
@@ -67,6 +78,23 @@ const waNumber = bookingPhone.replace(/\D/g, '');
       `Email: ${d.get('email')}`,
       `Date: ${d.get('date')}`,
     ].join('\n');
-    window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    // One WhatsApp chat per recipient; each button is ticked once it has been tapped.
+    send.querySelectorAll<HTMLAnchorElement>('a[data-wa]').forEach((a) => {
+      a.href = `https://wa.me/${a.dataset.wa}?text=${encodeURIComponent(text)}`;
+      a.classList.remove('sent');
+    });
+    form.hidden = true;
+    send.hidden = false;
+    send.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  send.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('a[data-wa]');
+    if (a) a.classList.add('sent');
+  });
+
+  document.getElementById('edit')!.addEventListener('click', () => {
+    send.hidden = true;
+    form.hidden = false;
   });
 </script>

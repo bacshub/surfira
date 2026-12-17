@@ -53,7 +53,7 @@ footer.site a { color: var(--sand); }
 .philosophy h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); color: var(--ocean); margin: .25rem 0 1rem; }
 .pillars { margin-block: 2rem; }
 .about { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
-.about .emblem { border-radius: var(--radius); max-height: 520px; object-fit: contain; margin-inline: auto; }
+.about .emblem { max-height: 520px; object-fit: contain; margin-inline: auto; }
 .tagline { font-weight: 600; color: var(--ocean); font-size: 1.15rem; }
 
 header.site .btn-small { padding: .5rem 1.2rem; font-size: .95rem; }
@@ -61,7 +61,7 @@ header.site .btn-small { padding: .5rem 1.2rem; font-size: .95rem; }
 /* Courses and booking pages */
 .courses-page { width: min(760px, 100% - 2rem); margin-inline: auto; padding-block: 2.5rem 1rem; text-align: center; }
 .courses-page h1 { color: var(--ocean); margin: 1.5rem 0 .25rem; font-size: clamp(1.8rem, 4vw, 2.4rem); }
-.courses-logo img { margin-inline: auto; border-radius: var(--radius); height: auto; }
+.courses-logo img { margin-inline: auto; height: auto; }
 .socials { display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; }
 .socials a { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--ocean); fill: white; }
 .socials a:hover { background: var(--ocean-dark); }
@@ -83,6 +83,13 @@ header.site .btn-small { padding: .5rem 1.2rem; font-size: .95rem; }
 .booking-form input:focus, .booking-form select:focus { outline: 2px solid var(--ocean); outline-offset: 1px; }
 .booking-form button { border: 0; cursor: pointer; font: inherit; font-weight: 600; align-self: flex-start; }
 .small { font-size: .85rem; margin: 0; }
+.booking-form[hidden], .booking-send[hidden] { display: none; }
+.booking-send { margin-top: 1.5rem; text-align: left; }
+.booking-send h2 { margin-top: 0; }
+.send-buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.send-buttons .sent { background: var(--ocean); color: white; }
+.send-buttons .sent::after { content: ' ✓'; }
+.link-button { border: 0; background: none; padding: 0; font: inherit; color: var(--ocean); text-decoration: underline; cursor: pointer; }
 .hero-eyebrow { color: #d7eef2; margin-bottom: 1rem; }
 
 /* Homepage pricing and time slots */

@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import { contacts, tel, mainPhone, location, established } from '../data/site.js';
+import { contacts, tel, whatsapp, mainPhone, whatsappPhone, location, established } from '../data/site.js';
 
 interface Props {
   title: string;
@@ -48,7 +48,7 @@ const current = Astro.url.pathname.replace(base, '') || '/';
     </main>
     <footer class="site">
       <div class="container">
-        <p>Call / WhatsApp: <a href={tel(mainPhone)}>{mainPhone}</a> · <a href={location.mapUrl} target="_blank" rel="noopener">{location.name}</a></p>
+        <p>Call: <a href={tel(mainPhone)}>{mainPhone}</a> · WhatsApp: <a href={whatsapp(whatsappPhone)} target="_blank" rel="noopener">{whatsappPhone}</a> · <a href={location.mapUrl} target="_blank" rel="noopener">{location.name}</a></p>
         <p>
           {contacts.map((c, i) => (
             <>{i > 0 && ' · '}{c.name}: <a href={tel(c.phone)}>{c.phone}</a></>
