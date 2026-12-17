@@ -84,3 +84,14 @@ header.site .btn-small { padding: .5rem 1.2rem; font-size: .95rem; }
 .booking-form button { border: 0; cursor: pointer; font: inherit; font-weight: 600; align-self: flex-start; }
 .small { font-size: .85rem; margin: 0; }
 .hero-eyebrow { color: #d7eef2; margin-bottom: 1rem; }
+
+/* Homepage pricing and time slots */
+.pricing h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); color: var(--ocean); margin: .25rem 0 .5rem; }
+.price-grid { margin-block: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.price-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.price-card h3, .price-card .price { margin: 0; }
+.price-card .btn { margin-top: auto; }
+.slot-groups { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.slot-group h3 { margin: 0 0 .5rem; color: var(--ocean); }
+.slot-list { list-style: none; padding: 0; margin: 0; display: flex; gap: .75rem; flex-wrap: wrap; }
+.slot-list li { background: var(--ocean); color: white; padding: .55rem 1.1rem; border-radius: 999px; font-weight: 600; }

@@ -29,11 +29,30 @@ export const bookingPhone = mainPhone;
 // Surfing courses shown on the Courses page. Edit names, details and prices here.
 // `slug` is used in the booking link, so keep it short and without spaces.
 export const courses = [
+  { slug: '1-day-intro', name: '1 Day Surfing Course', level: 'Beginner', days: 1, text: 'Try surfing for a day: safety, paddling and your first waves with a coach.' },
   { slug: '3-day-basic', name: '3 Day Basic Surfing Course', level: 'Beginner', days: 3, text: 'Safety, paddling and your first pop-ups, with a coach beside you in the water.' },
   { slug: '5-day-basic', name: '5 Day Basic Surfing Course', level: 'Beginner', days: 5, text: 'Go from first waves to catching white water on your own.' },
   { slug: '7-day-intermediate', name: '7 Day Intermediate Surfing Course', level: 'Intermediate', days: 7, text: 'Paddle out to the line-up, read the waves and start riding green waves.' },
   { slug: '10-day-intermediate', name: '10 Days Intermediate Surfing Course', level: 'Intermediate', days: 10, text: 'Daily coaching to refine your turns, timing and style.' },
   { slug: 'stand-up-paddling', name: 'Learn Stand-Up Paddling', level: 'All levels', days: null, text: 'Balance, paddle technique and a calm glide along the coast.' },
+];
+
+// Course prices shown on the homepage, in Indian rupees. Edit here to update the site.
+// `course` links the price to a course on the Courses page for booking (leave it out if there is none).
+export const pricing = [
+  { days: 1, name: '1 Day Course', price: 2500, course: '1-day-intro' },
+  { days: 3, name: '3 Day Course', price: 7000, course: '3-day-basic' },
+  { days: 5, name: '5 Day Course', price: 10000, course: '5-day-basic' },
+  { days: 7, name: '7 Day Course', price: 12000, course: '7-day-intermediate' },
+];
+
+export const formatPrice = (amount) => `₹${amount.toLocaleString('en-IN')}`;
+
+// Daily lesson time slots, each 3 hours.
+export const slots = [
+  { period: 'Morning', time: '7:30 AM – 10:30 AM' },
+  { period: 'Morning', time: '10:30 AM – 1:30 PM' },
+  { period: 'Evening', time: '3:30 PM – 6:30 PM' },
 ];
 
 // Icon shapes from Simple Icons (CC0), drawn on a 24 x 24 grid.
