@@ -19,16 +19,96 @@ Java backend for SURFIRA booking notifications. Design documents:
 - Maven, or the included Maven wrapper (`./mvnw`, or `mvnw.cmd` on Windows), which downloads Maven on first use
 - Docker, only for the DynamoDB integration tests (they are skipped without it)
 
-## Build and test
+## Running the backend
+
+Open the command line in this **`backend/` folder** (`surfira/backend/`), not in the repository
+root: the Maven wrapper (`mvnw`, `mvnw.cmd`) and the parent `pom.xml` are here. On Windows, open
+the folder in File Explorer, type `cmd` in the address bar and press Enter, or:
+
+```bat
+cd C:\path\to\surfira\backend
+```
+
+Replace `C:\path\to\surfira` with where the repository is on your computer. The prompt then ends
+in `\surfira\backend>`.
+
+Commands are shown for Windows (Command Prompt or PowerShell) and macOS/Linux (bash). On Windows
+type the `.\` before `mvnw.cmd`: many computers won't run a program from the current folder
+without it. The first wrapper run downloads Maven, which needs internet access. If you have
+several JDKs, point `JAVA_HOME` at a JDK 21 or newer first (`set JAVA_HOME=C:\Program
+Files\Java\<jdk folder>` in Command Prompt).
+
+### Build and test
 
 ```sh
-./mvnw verify
+.\mvnw.cmd verify      # Windows: Command Prompt or PowerShell
+./mvnw verify          # macOS/Linux
 ```
 
 This compiles, runs the unit tests and the integration tests, and builds
-`notification-worker/target/notification-worker-lambda.zip`, the file to upload to Lambda.
+`notification-worker/target/notification-worker-lambda.zip`, the file to upload to Lambda. Without
+Docker the 6 DynamoDB integration tests are skipped, not failed.
 
 Test coverage (JaCoCo) is written to `notification-worker/target/site/jacoco/index.html`.
+
+Other useful commands (`./mvnw` in place of `.\mvnw.cmd` on macOS/Linux):
+
+| Command | What it does |
+| --- | --- |
+| `.\mvnw.cmd package -DskipTests` | Builds the Lambda zip without running tests |
+| `.\mvnw.cmd test -pl notification-worker -Dtest=NotificationProcessorTest` | Runs one test class |
+| `.\mvnw.cmd clean verify` | Deletes earlier build output first |
+
+### Run locally
+
+The worker has no web server and no queue listener of its own: in AWS, Lambda calls it with each
+SQS message. Run locally, it starts, checks its settings, and exits, which shows whether a set of
+settings is valid.
+
+With the `dev` profile email and WhatsApp are switched off, so it needs no environment variables
+and sends nothing:
+
+```sh
+.\mvnw.cmd -pl notification-worker spring-boot:run "-Dspring-boot.run.profiles=dev"  # Windows
+./mvnw -pl notification-worker spring-boot:run -Dspring-boot.run.profiles=dev       # macOS/Linux
+```
+
+A good run ends with `Started NotificationWorkerApplication in … seconds`.
+
+Without `dev`, it uses the production settings and refuses to start until the environment
+variables below are set. The error names each missing one, for example:
+
+```text
+APPLICATION FAILED TO START
+    Reason: surfira.email.from-address is not set: set SURFIRA_EMAIL_FROM_ADDRESS
+    Reason: is not set: set SURFIRA_STAFF_EMAIL
+```
+
+To check production settings locally, set them first, then run the same command without the
+profile:
+
+```bat
+set SURFIRA_STAFF_EMAIL=staff@example.com
+set SURFIRA_EMAIL_FROM_ADDRESS=bookings@example.com
+set SURFIRA_WHATSAPP_ENABLED=false
+```
+
+The block above is for Command Prompt; these last only until you close that window.
+
+```sh
+export SURFIRA_STAFF_EMAIL=staff@example.com                       # macOS/Linux
+export SURFIRA_EMAIL_FROM_ADDRESS=bookings@example.com
+export SURFIRA_WHATSAPP_ENABLED=false
+```
+
+```powershell
+$env:SURFIRA_STAFF_EMAIL = "staff@example.com"                     # PowerShell
+$env:SURFIRA_EMAIL_FROM_ADDRESS = "bookings@example.com"
+$env:SURFIRA_WHATSAPP_ENABLED = "false"
+```
+
+Processing real messages needs the AWS resources (DynamoDB table, SQS queue, SES identity), so it
+is only possible once they exist; see "Still to do before going live".
 
 ## How the worker behaves
 
@@ -98,15 +178,6 @@ IAM permissions for the worker role: `dynamodb:GetItem` and `dynamodb:UpdateItem
 `sqs:ReceiveMessage`, `sqs:DeleteMessage`, `sqs:GetQueueAttributes` and `sqs:ChangeMessageVisibility`
 on the queue; `ses:SendEmail` on the SURFIRA identity and configuration set;
 `secretsmanager:GetSecretValue` on the WhatsApp token secret.
-
-## Local run without sending anything
-
-With the `dev` profile, email and WhatsApp are switched off: every notification is only logged
-and recorded as `SKIPPED`. Dev mode needs no environment variables.
-
-```sh
-SPRING_PROFILES_ACTIVE=dev
-```
 
 ## Still to do before going live
 
