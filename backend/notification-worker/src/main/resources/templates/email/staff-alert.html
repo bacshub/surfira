@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New SURFIRA booking</title>
+</head>
+<body style="margin:0; padding:0; background:#f4f8f9; font-family:Arial, Helvetica, sans-serif; color:#1f2d33;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8f9;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background:#ffffff; border-radius:12px;">
+        <tr>
+          <td style="background:#0b4f6c; color:#ffffff; padding:24px 32px; border-radius:12px 12px 0 0; font-size:20px; font-weight:bold;">
+            New booking <span th:text="${booking.bookingId}">BK-20270112-7F3K</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px; font-size:16px; line-height:1.5;">
+            <table role="presentation" width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse; font-size:15px;">
+              <tr><td style="color:#5b6b72; width:140px;">Name</td><td style="font-weight:bold;" th:text="${booking.customerName}">Asha Rao</td></tr>
+              <tr><td style="color:#5b6b72;">Phone</td><td th:text="${booking.phone}">+91 98765 43210</td></tr>
+              <tr><td style="color:#5b6b72;">Email</td><td th:text="${booking.email}">asha@example.com</td></tr>
+              <tr><td style="color:#5b6b72;">Course</td><td th:text="${booking.courseName}">3 Day Basic Surfing Course</td></tr>
+              <tr><td style="color:#5b6b72;">Date</td><td th:text="${booking.date}">Tue, 12 Jan 2027</td></tr>
+              <tr><td style="color:#5b6b72;">Booking ID</td><td th:text="${booking.bookingId}">BK-20270112-7F3K</td></tr>
+            </table>
+            <p style="margin:24px 0 0;">Reply to this email to write to the customer.</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

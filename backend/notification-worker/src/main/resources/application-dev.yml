@@ -1,0 +1,14 @@
+# Local development: email and WhatsApp are switched off. Nothing is sent: each notification is
+# logged by its ID and recorded as SKIPPED.
+logging:
+  structured:
+    format:
+      console: ""   # plain, readable log lines
+
+surfira:
+  email:
+    reply-to: ${SURFIRA_STAFF_EMAIL:staff@surfira.test}
+    staff-inbox: ${SURFIRA_STAFF_EMAIL:staff@surfira.test}
+    enabled: false
+  whatsapp:
+    enabled: false

@@ -42,7 +42,6 @@ export const courses = [
   { slug: '3-day-basic', name: '3 Day Basic Surfing Course', level: 'Beginner', days: 3, text: 'Safety, paddling and your first pop-ups, with a coach beside you in the water.' },
   { slug: '5-day-basic', name: '5 Day Basic Surfing Course', level: 'Beginner', days: 5, text: 'Go from first waves to catching white water on your own.' },
   { slug: '7-day-intermediate', name: '7 Day Intermediate Surfing Course', level: 'Intermediate', days: 7, text: 'Paddle out to the line-up, read the waves and start riding green waves.' },
-  { slug: 'stand-up-paddling', name: 'Learn Stand-Up Paddling', level: 'All levels', days: null, text: 'Balance, paddle technique and a calm glide along the coast.' },
 ];
 
 // Course prices shown on the homepage, in Indian rupees. Edit here to update the site.

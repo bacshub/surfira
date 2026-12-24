@@ -1,0 +1,85 @@
+# SURFIRA notification worker.
+# Any value can be overridden by an environment variable on the Lambda, for example
+# SURFIRA_EMAIL_FROM_ADDRESS or SURFIRA_WORKER_MAX_ATTEMPTS. Secrets never go in this file.
+# The worker refuses to start if a required setting is blank or invalid. Always write the unit of a
+# time (60s, 5m): a plain number means milliseconds.
+
+spring:
+  application:
+    name: notification-worker
+  main:
+    web-application-type: none
+    banner-mode: off
+
+logging:
+  structured:
+    format:
+      console: ecs   # one JSON log line per event, with bookingId, notificationId and channel
+
+surfira:
+  aws:
+    region: ap-south-1
+    call-timeout: 4s         # DynamoDB, SQS and Secrets Manager, including SDK retries
+    email-timeout: 10s       # SES; one try only, the worker does the retries
+
+  worker:
+    table-name: surfira-bookings
+    lease: 60s
+    max-attempts: 4          # 1 send + 3 retries
+    backoff-base: 5s         # waits: 5s, 10s, 20s
+    backoff-max: 30s
+    alert-retry-delay: 5m    # if the failure alert can't be sent; the dead-letter queue ends the retries
+    failure-alert-subject: "Action needed: {channel} to {recipient} failed for booking {bookingId}"
+
+  booking:
+    courses:
+      1-day-intro: 1 Day Surfing Course
+      3-day-basic: 3 Day Basic Surfing Course
+      5-day-basic: 5 Day Basic Surfing Course
+      7-day-intermediate: 7 Day Intermediate Surfing Course
+      stand-up-paddling: Learn Stand-Up Paddling
+
+  email:
+    enabled: true
+    # TODO: the domain is not decided yet. Verify it in SES, then set the real sender address.
+    from-address: ${SURFIRA_EMAIL_FROM_ADDRESS:}   # required while email is enabled
+    from-name: SURFIRA Surf School
+    reply-to: ${SURFIRA_STAFF_EMAIL:}      # required; kept out of Git
+    staff-inbox: ${SURFIRA_STAFF_EMAIL:}   # required; kept out of Git
+    configuration-set: surfira-transactional
+    templates:
+      customer-ack:
+        subject: "We've received your SURFIRA booking request ({bookingId})"
+      staff-alert:
+        subject: "New booking: {course}, {date}, {name}"
+
+  whatsapp:
+    enabled: true
+    api-base-url: https://graph.facebook.com
+    # TODO: pin the current Graph API version when the Meta app is created.
+    api-version: ${WHATSAPP_API_VERSION:}   # required while WhatsApp is enabled
+    # TODO: the phone number ID of the new sending number, once it is registered with the Cloud API.
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}   # required while WhatsApp is enabled
+    access-token-secret: surfira/whatsapp/access-token
+    connect-timeout: 2s
+    read-timeout: 5s         # the whole call, including connecting
+    templates:
+      customer:
+        name: booking_received_customer
+        language: en
+      staff:
+        name: booking_alert_staff
+        language: en
+
+  staff-whatsapp:
+    - key: surfira
+      name: SURFIRA
+      number: "+919004106620"
+    - key: karthik
+      name: Karthik
+      number: "+919632189321"
+
+  contact:
+    main-phone: "+91 70218 42273"
+    whatsapp: "+91 90041 06620"
+    location: Ashwem Beach, Goa

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>We've received your SURFIRA booking request</title>
+</head>
+<body style="margin:0; padding:0; background:#f4f8f9; font-family:Arial, Helvetica, sans-serif; color:#1f2d33;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8f9;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background:#ffffff; border-radius:12px;">
+        <tr>
+          <td style="background:#0b4f6c; color:#ffffff; padding:24px 32px; border-radius:12px 12px 0 0; font-size:22px; font-weight:bold;">
+            SURFIRA Surf School
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px; font-size:16px; line-height:1.5;">
+            <p style="margin:0 0 16px;">Hi <span th:text="${booking.customerName}">Asha</span>,</p>
+            <p style="margin:0 0 24px;">We've received your booking request. We'll message you soon to confirm your slot.</p>
+            <table role="presentation" width="100%" cellpadding="8" cellspacing="0" style="border-collapse:collapse; font-size:15px;">
+              <tr><td style="color:#5b6b72; width:140px;">Booking ID</td><td style="font-weight:bold;" th:text="${booking.bookingId}">BK-20270112-7F3K</td></tr>
+              <tr><td style="color:#5b6b72;">Course</td><td th:text="${booking.courseName}">3 Day Basic Surfing Course</td></tr>
+              <tr><td style="color:#5b6b72;">Date</td><td th:text="${booking.date}">Tue, 12 Jan 2027</td></tr>
+              <tr><td style="color:#5b6b72;">Name</td><td th:text="${booking.customerName}">Asha Rao</td></tr>
+              <tr><td style="color:#5b6b72;">Contact number</td><td th:text="${booking.phone}">+91 98765 43210</td></tr>
+            </table>
+            <p style="margin:24px 0 8px;">Questions? Reply to this email or reach us at:</p>
+            <p style="margin:0;">
+              Call: <span th:text="${contact.mainPhone}">+91 70218 42273</span><br>
+              WhatsApp: <span th:text="${contact.whatsapp}">+91 90041 06620</span><br>
+              <span th:text="${contact.location}">Ashwem Beach, Goa</span>
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 32px 24px; font-size:12px; color:#7a8a90;">
+            You're receiving this email because you requested a booking with SURFIRA.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
