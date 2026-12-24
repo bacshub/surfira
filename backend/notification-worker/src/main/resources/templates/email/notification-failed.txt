@@ -1,0 +1,24 @@
+ACTION NEEDED: a booking notification failed
+
+WHAT FAILED
+Message:  [(${alert.channel})] to [(${alert.recipientName})]
+Sent to:  [(${alert.recipientAddress})]
+Template: [(${alert.template})]
+
+WHY
+Error:        [(${alert.errorCode})]: [(${alert.errorMessage})]
+Attempts:     [(${alert.attempts})]
+Last attempt: [(${alert.lastAttemptAt})]
+
+BOOKING
+[# th:if="${booking != null}"]Booking ID: [(${booking.bookingId})]
+Name:       [(${booking.customerName})]
+Phone:      [(${booking.phone})]
+Email:      [(${booking.email})]
+Course:     [(${booking.courseName})]
+Date:       [(${booking.date})]
+[/][# th:if="${booking == null}"]The booking record [(${alert.bookingId})] was not found or could not be read.
+[/]
+WHAT TO DO
+[# th:if="${alert.customerNotification}"]The customer did not get this message. Contact them directly to confirm their booking request was received.[/][# th:unless="${alert.customerNotification}"]This staff alert did not arrive. All the booking details are in this email.[/]
+[# th:if="${alert.configProblem}"]This looks like a setup problem, for example an expired WhatsApp token or an unverified email domain. Fix it soon, or other bookings will fail the same way.[/]

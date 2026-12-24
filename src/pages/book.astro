@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       </label>
       <label>
         Name
-        <input name="name" type="text" autocomplete="name" required />
+        <input name="name" type="text" autocomplete="name" required pattern=".*\S.*" title="Enter your name" />
       </label>
       <label>
         Contact number

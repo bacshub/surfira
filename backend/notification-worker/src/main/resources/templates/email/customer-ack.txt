@@ -1,0 +1,16 @@
+Hi [(${booking.customerName})],
+
+We've received your booking request. We'll message you soon to confirm your slot.
+
+Booking ID:     [(${booking.bookingId})]
+Course:         [(${booking.courseName})]
+Date:           [(${booking.date})]
+Name:           [(${booking.customerName})]
+Contact number: [(${booking.phone})]
+
+Questions? Reply to this email or reach us at:
+Call: [(${contact.mainPhone})]
+WhatsApp: [(${contact.whatsapp})]
+[(${contact.location})]
+
+SURFIRA Surf School

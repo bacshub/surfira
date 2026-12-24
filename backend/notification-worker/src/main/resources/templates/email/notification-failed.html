@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking notification failed</title>
+</head>
+<body style="margin:0; padding:0; background:#f4f8f9; font-family:Arial, Helvetica, sans-serif; color:#1f2d33;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8f9;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background:#ffffff; border-radius:12px;">
+        <tr>
+          <td style="background:#b3261e; color:#ffffff; padding:24px 32px; border-radius:12px 12px 0 0; font-size:20px; font-weight:bold;">
+            Action needed: a booking notification failed
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:32px; font-size:16px; line-height:1.5;">
+            <h2 style="font-size:17px; margin:0 0 8px;">What failed</h2>
+            <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse; font-size:15px;">
+              <tr><td style="color:#5b6b72; width:140px;">Message</td><td><span th:text="${alert.channel}">WhatsApp</span> to <span th:text="${alert.recipientName}">Karthik</span></td></tr>
+              <tr><td style="color:#5b6b72;">Sent to</td><td th:text="${alert.recipientAddress}">+919632189321</td></tr>
+              <tr><td style="color:#5b6b72;">Template</td><td th:text="${alert.template}">booking_alert_staff</td></tr>
+            </table>
+
+            <h2 style="font-size:17px; margin:24px 0 8px;">Why</h2>
+            <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse; font-size:15px;">
+              <tr><td style="color:#5b6b72; width:140px;">Error</td><td><span th:text="${alert.errorCode}">WHATSAPP_131026</span>: <span th:text="${alert.errorMessage}">Message undeliverable</span></td></tr>
+              <tr><td style="color:#5b6b72;">Attempts</td><td th:text="${alert.attempts}">4</td></tr>
+              <tr><td style="color:#5b6b72;">Last attempt</td><td th:text="${alert.lastAttemptAt}">12 Jan 2027, 9:41:07 AM IST</td></tr>
+            </table>
+
+            <h2 style="font-size:17px; margin:24px 0 8px;">Booking</h2>
+            <table th:if="${booking != null}" role="presentation" width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse; font-size:15px;">
+              <tr><td style="color:#5b6b72; width:140px;">Booking ID</td><td th:text="${booking.bookingId}">BK-20270112-7F3K</td></tr>
+              <tr><td style="color:#5b6b72;">Name</td><td th:text="${booking.customerName}">Asha Rao</td></tr>
+              <tr><td style="color:#5b6b72;">Phone</td><td th:text="${booking.phone}">+91 98765 43210</td></tr>
+              <tr><td style="color:#5b6b72;">Email</td><td th:text="${booking.email}">asha@example.com</td></tr>
+              <tr><td style="color:#5b6b72;">Course</td><td th:text="${booking.courseName}">3 Day Basic Surfing Course</td></tr>
+              <tr><td style="color:#5b6b72;">Date</td><td th:text="${booking.date}">Tue, 12 Jan 2027</td></tr>
+            </table>
+            <p th:if="${booking == null}" style="margin:0;">The booking record <span th:text="${alert.bookingId}">BK-20270112-7F3K</span> was not found or could not be read.</p>
+
+            <h2 style="font-size:17px; margin:24px 0 8px;">What to do</h2>
+            <p th:if="${alert.customerNotification}" style="margin:0 0 8px;">The customer did not get this message. Contact them directly to confirm their booking request was received.</p>
+            <p th:unless="${alert.customerNotification}" style="margin:0 0 8px;">This staff alert did not arrive. All the booking details are in this email.</p>
+            <p th:if="${alert.configProblem}" style="margin:0;">This looks like a setup problem, for example an expired WhatsApp token or an unverified email domain. Fix it soon, or other bookings will fail the same way.</p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

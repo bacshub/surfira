@@ -1,0 +1,10 @@
+New booking [(${booking.bookingId})]
+
+Name:       [(${booking.customerName})]
+Phone:      [(${booking.phone})]
+Email:      [(${booking.email})]
+Course:     [(${booking.courseName})]
+Date:       [(${booking.date})]
+Booking ID: [(${booking.bookingId})]
+
+Reply to this email to write to the customer.
