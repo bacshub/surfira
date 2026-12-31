@@ -1,0 +1,76 @@
+name: Backend
+
+on:
+  pull_request:
+    paths: [backend/**, infra/**, .github/workflows/backend.yml]
+  push:
+    branches: [main]
+    paths: [backend/**, infra/**, .github/workflows/backend.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build and test
+        working-directory: backend
+        run: sh ./mvnw -B -ntp verify
+      - uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+      - name: Check the AWS template
+        run: sam validate --lint --template infra/backend.yaml --region ap-south-1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lambdas
+          path: backend/*/target/*-lambda.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs only on main, once the AWS side (infra/github-deploy.yaml) is set up.
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: lambdas
+          path: backend
+      - uses: aws-actions/setup-sam@v3
+        with:
+          use-installer: true
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-south-1
+      - name: Deploy
+        env:
+          BUCKET: ${{ vars.AWS_DEPLOY_BUCKET }}
+          WHATSAPP_ENABLED: ${{ vars.WHATSAPP_ENABLED || 'false' }}
+          WHATSAPP_PHONE_NUMBER_ID: ${{ vars.WHATSAPP_PHONE_NUMBER_ID }}
+          WHATSAPP_API_VERSION: ${{ vars.WHATSAPP_API_VERSION }}
+        run: |
+          parameters=("WhatsAppEnabled=$WHATSAPP_ENABLED")
+          if [ -n "$WHATSAPP_PHONE_NUMBER_ID" ]; then parameters+=("WhatsAppPhoneNumberId=$WHATSAPP_PHONE_NUMBER_ID"); fi
+          if [ -n "$WHATSAPP_API_VERSION" ]; then parameters+=("WhatsAppApiVersion=$WHATSAPP_API_VERSION"); fi
+          sam deploy --template infra/backend.yaml --stack-name surfira-backend --region ap-south-1 \
+            --s3-bucket "$BUCKET" --s3-prefix backend --capabilities CAPABILITY_NAMED_IAM \
+            --no-confirm-changeset --no-fail-on-empty-changeset --parameter-overrides "${parameters[@]}"

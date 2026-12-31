@@ -23,8 +23,8 @@ export const whatsapp = (phone, text = 'Hi SURFIRA, I would like to book a surf 
 
 export const tagline = 'Ride the current. Find your balance.';
 
-// Instagram profile link. Replace with your real profile, e.g. https://www.instagram.com/surfira/
-export const instagram = 'https://www.instagram.com/';
+// Instagram profile link.
+export const instagram = 'https://www.instagram.com/surfira_2026/';
 
 // The WhatsApp number used for the icon on the courses page.
 export const bookingPhone = whatsappPhone;
@@ -37,6 +37,8 @@ export const bookingRecipients = [
 
 // Surfing courses shown on the Courses page. Edit names, details and prices here.
 // `slug` is used in the booking link, so keep it short and without spaces.
+// When you add a course or change a slug, also update COURSES in
+// backend/booking-api/src/main/java/com/surfira/booking/BookingValidator.java, or it can't be booked.
 export const courses = [
   { slug: '1-day-intro', name: '1 Day Surfing Course', level: 'Beginner', days: 1, text: 'Try surfing for a day: safety, paddling and your first waves with a coach.' },
   { slug: '3-day-basic', name: '3 Day Basic Surfing Course', level: 'Beginner', days: 3, text: 'Safety, paddling and your first pop-ups, with a coach beside you in the water.' },
