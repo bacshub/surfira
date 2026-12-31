@@ -4,6 +4,8 @@ import Layout from '../layouts/Layout.astro';
 import sunset from '../assets/images/booking-sunset.jpg';
 import { courses, bookingRecipients } from '../data/site.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Address of the booking API. Without it (as on GitHub Pages) bookings go through WhatsApp only.
+const online = Boolean(import.meta.env.PUBLIC_BOOKING_API_URL);
 ---
 
 <Layout title="Book a course" bare>
@@ -38,12 +40,36 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         Select date
         <input name="date" type="date" required />
       </label>
+      {online && (
+        <>
+        <label class="check">
+          <input name="whatsappConsent" type="checkbox" />
+          <span>Also send my booking confirmation on WhatsApp</span>
+        </label>
+        <div class="extra" aria-hidden="true">
+          <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        </div>
+        </>
+      )}
+      <p class="form-error" id="form-error" role="alert" hidden></p>
       <button class="btn" type="submit">Send booking request</button>
-      <p class="muted small">Next, you'll send your details to us on WhatsApp. We'll reply to confirm your slot.</p>
+      <p class="muted small">
+        {online
+          ? "We'll email you a copy of your request, then contact you to confirm your slot."
+          : "Next, you'll send your details to us on WhatsApp. We'll reply to confirm your slot."}
+      </p>
     </form>
+
+    <div id="done" class="booking-send card glass" tabindex="-1" hidden>
+      <h2>Booking request received</h2>
+      <p>Thank you! Your booking number is <strong id="booking-id"></strong>.</p>
+      <p>We've received your request and will contact you to confirm your slot.</p>
+      <p><a href={`${base}/`}>Back to the homepage</a></p>
+    </div>
 
     <div id="send" class="booking-send card glass" hidden>
       <h2>Almost done</h2>
+      <p id="offline-note" hidden>We couldn't send your booking online just now, so please send it on WhatsApp instead.</p>
       <p>Tap each button to send your booking on WhatsApp. Your details are already filled in: just press send in WhatsApp.</p>
       <div class="send-buttons">
         {bookingRecipients.map((r) => (
@@ -70,9 +96,82 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
   date.min = today.toISOString().slice(0, 10);
 
-  form.addEventListener('submit', (e) => {
+  const api = import.meta.env.PUBLIC_BOOKING_API_URL;
+  const button = form.querySelector('button[type=submit]') as HTMLButtonElement;
+  const errorBox = document.getElementById('form-error') as HTMLParagraphElement;
+  const offlineNote = document.getElementById('offline-note') as HTMLParagraphElement;
+  // Sending the same details again repeats the same request, so it is never booked twice.
+  let lastDetails = '';
+  let requestId = '';
+
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const d = new FormData(form);
+    if (!api) {
+      showWhatsApp(d);
+      return;
+    }
+    errorBox.hidden = true;
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    try {
+      const result = await book(d);
+      if (result.bookingId) {
+        document.getElementById('booking-id')!.textContent = result.bookingId;
+        const done = document.getElementById('done') as HTMLDivElement;
+        form.hidden = true;
+        done.hidden = false;
+        done.focus();
+      } else {
+        errorBox.textContent = result.error ?? '';
+        errorBox.hidden = false;
+      }
+    } catch {
+      offlineNote.hidden = false;
+      showWhatsApp(d);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Send booking request';
+    }
+  });
+
+  /** Sends the booking to the API. Tries twice, then throws if the API can't be reached or fails. */
+  async function book(d: FormData): Promise<{ bookingId?: string; error?: string }> {
+    const details = {
+      course: d.get('course'),
+      name: d.get('name'),
+      phone: d.get('phone'),
+      email: d.get('email'),
+      date: d.get('date'),
+      whatsappConsent: d.get('whatsappConsent') === 'on',
+      website: d.get('website') ?? '',
+    };
+    if (JSON.stringify(details) !== lastDetails) {
+      lastDetails = JSON.stringify(details);
+      requestId = crypto.randomUUID();
+    }
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const response = await fetch(`${api}/bookings`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ requestId, ...details }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        const body = await response.json();
+        if (response.status === 201) return { bookingId: body.bookingId };
+        if (response.status === 400) {
+          return { error: Object.values(body.errors ?? {}).join(' ') || body.message };
+        }
+        throw new Error(`Booking API answered ${response.status}`);
+      } catch (err) {
+        if (attempt === 2) throw err;
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+  }
+
+  function showWhatsApp(d: FormData) {
     const text = [
       'Hi SURFIRA, I would like to book a course.',
       `Course: ${course.selectedOptions[0].text}`,
@@ -89,7 +188,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     form.hidden = true;
     send.hidden = false;
     send.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
+  }
 
   send.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest('a[data-wa]');

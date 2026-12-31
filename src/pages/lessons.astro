@@ -1,25 +1,27 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import LessonList from '../components/LessonList.jsx';
+import { courses, pricing, formatPrice } from '../data/site.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// Placeholder lessons: replace names, descriptions and prices with your real ones.
-const lessons = [
-  { name: 'First Wave', level: 'Beginner', duration: '2 hours', price: '₹0,000', text: 'Your first surf lesson: safety, paddling and standing up.' },
-  { name: 'Private Session', level: 'All levels', duration: '1.5 hours', price: '₹0,000', text: 'One coach, one surfer, full focus on you.' },
-  { name: 'Five-Day Course', level: 'Beginner to intermediate', duration: '5 × 2 hours', price: '₹00,000', text: 'Build real skills over a week of daily sessions.' },
-];
+// Courses and prices come from src/data/site.js, so they always match the rest of the site.
+const lessons = courses.flatMap((c) => {
+  const price = pricing.find((p) => p.course === c.slug);
+  return price
+    ? [{ name: c.name, level: c.level, duration: c.days === 1 ? '1 day' : `${c.days} days`, price: formatPrice(price.price), text: c.text, href: `${base}/book/?course=${c.slug}` }]
+    : [];
+});
 ---
 
 <Layout title="Lessons & Prices">
   <div class="container page-title">
     <h1>Lessons & Prices</h1>
-    <p class="muted">Placeholder prices. Replace with your real lesson list.</p>
+    <p class="muted">Pick a course and book your dates at Ashwem Beach, Goa.</p>
   </div>
   <section>
     <div class="container">
       <!-- client:load makes this React component interactive in the browser -->
-      <LessonList client:load lessons={lessons} contactHref={`${base}/contact/`} />
+      <LessonList client:load lessons={lessons} />
     </div>
   </section>
 </Layout>

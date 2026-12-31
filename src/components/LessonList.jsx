@@ -2,7 +2,7 @@ import { useState } from 'react';
 import LessonCard from './LessonCard.jsx';
 
 // An interactive React component: visitors can filter lessons by level.
-export default function LessonList({ lessons, contactHref }) {
+export default function LessonList({ lessons }) {
   const levels = ['All', ...new Set(lessons.map((l) => l.level))];
   const [level, setLevel] = useState('All');
   const shown = level === 'All' ? lessons : lessons.filter((l) => l.level === level);
@@ -18,7 +18,7 @@ export default function LessonList({ lessons, contactHref }) {
       </div>
       <div className="grid">
         {shown.map((lesson) => (
-          <LessonCard key={lesson.name} lesson={lesson} contactHref={contactHref} />
+          <LessonCard key={lesson.name} lesson={lesson} />
         ))}
       </div>
     </>

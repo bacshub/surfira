@@ -1,4 +1,4 @@
-export default function LessonCard({ lesson, contactHref }) {
+export default function LessonCard({ lesson }) {
   return (
     <div className="card">
       <h3>{lesson.name}</h3>
@@ -7,8 +7,8 @@ export default function LessonCard({ lesson, contactHref }) {
       </p>
       <p>{lesson.text}</p>
       <p className="price">{lesson.price}</p>
-      <a className="btn" href={contactHref}>
-        Enquire
+      <a className="btn" href={lesson.href}>
+        Book
       </a>
     </div>
   );
