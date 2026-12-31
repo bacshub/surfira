@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import sunset from '../assets/images/booking-sunset.jpg';
 import { courses, bookingRecipients } from '../data/site.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Address of the booking API. Without it (as on GitHub Pages) bookings go through WhatsApp only.
@@ -7,14 +9,15 @@ const online = Boolean(import.meta.env.PUBLIC_BOOKING_API_URL);
 ---
 
 <Layout title="Book a course" bare>
-  <div class="courses-page">
-    <div class="courses-logo">
-      <img src={`${base}/logo.png`} alt="SURFIRA" width="100" height="131" />
-    </div>
+  <div class="booking-bg" aria-hidden="true">
+    <Image src={sunset} alt="" widths={[800, 1200, 1600]} sizes="100vw" loading="eager" fetchpriority="high" />
+  </div>
+  <div class="courses-page booking-page">
     <h1>Book your course</h1>
-    <p class="muted"><a href={`${base}/courses/`}>← All courses</a></p>
+    <p><a href={`${base}/courses/`}>← All courses</a></p>
 
-    <form id="booking" class="booking-form card">
+    <form id="booking" class="booking-form card glass">
+      <img class="form-logo" src={`${base}/logo.png`} alt="SURFIRA" width="72" height="94" />
       <label>
         Course
         <select name="course" required>
@@ -57,14 +60,14 @@ const online = Boolean(import.meta.env.PUBLIC_BOOKING_API_URL);
       </p>
     </form>
 
-    <div id="done" class="booking-send card" tabindex="-1" hidden>
+    <div id="done" class="booking-send card glass" tabindex="-1" hidden>
       <h2>Booking request received</h2>
       <p>Thank you! Your booking number is <strong id="booking-id"></strong>.</p>
       <p>We've received your request and will contact you to confirm your slot.</p>
       <p><a href={`${base}/`}>Back to the homepage</a></p>
     </div>
 
-    <div id="send" class="booking-send card" hidden>
+    <div id="send" class="booking-send card glass" hidden>
       <h2>Almost done</h2>
       <p id="offline-note" hidden>We couldn't send your booking online just now, so please send it on WhatsApp instead.</p>
       <p>Tap each button to send your booking on WhatsApp. Your details are already filled in: just press send in WhatsApp.</p>
