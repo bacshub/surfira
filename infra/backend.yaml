@@ -1,0 +1,327 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SURFIRA booking backend - booking API, bookings table, notification queue and worker.
+
+Parameters:
+  Domain:
+    Type: String
+    Default: surfira.co
+  AllowedOrigins:
+    Description: Websites that may call the booking API.
+    Type: CommaDelimitedList
+    Default: https://surfira.co,https://www.surfira.co,https://main.d2tlk1zhiemu3e.amplifyapp.com
+  StaffEmail:
+    Description: SSM parameter holding the staff inbox. The address itself is kept out of Git.
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /surfira/staff-email
+  WhatsAppEnabled:
+    Description: Set to true once the access token is in the secret and the two values below are set.
+    Type: String
+    AllowedValues: ['true', 'false']
+    Default: 'false'
+  WhatsAppPhoneNumberId:
+    Type: String
+    Default: ''
+  WhatsAppApiVersion:
+    Type: String
+    Default: ''
+
+Rules:
+  WhatsAppComplete:
+    RuleCondition: !Equals [!Ref WhatsAppEnabled, 'true']
+    Assertions:
+      - Assert: !Not [!Equals [!Ref WhatsAppPhoneNumberId, '']]
+        AssertDescription: WhatsAppPhoneNumberId is needed when WhatsApp is on
+      - Assert: !Not [!Equals [!Ref WhatsAppApiVersion, '']]
+        AssertDescription: WhatsAppApiVersion is needed when WhatsApp is on
+
+Globals:
+  Function:
+    Runtime: java21
+    AutoPublishAlias: live
+    SnapStart:
+      ApplyOn: PublishedVersions
+
+Resources:
+  # ---- Data ----
+  BookingsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: surfira-bookings
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: pk, AttributeType: S }
+        - { AttributeName: sk, AttributeType: S }
+      KeySchema:
+        - { AttributeName: pk, KeyType: HASH }
+        - { AttributeName: sk, KeyType: RANGE }
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  NotificationQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: booking-notifications
+      VisibilityTimeout: 180
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt NotificationDeadLetterQueue.Arn
+        maxReceiveCount: 10
+
+  NotificationDeadLetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: booking-notifications-dlq
+      MessageRetentionPeriod: 1209600   # 14 days
+
+  # ---- Email ----
+  EmailIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref Domain
+
+  EmailConfigurationSet:
+    Type: AWS::SES::ConfigurationSet
+    Properties:
+      Name: surfira-transactional
+      ReputationOptions:
+        ReputationMetricsEnabled: true
+
+  # ---- WhatsApp ----
+  # Created empty. The access token is entered in the Secrets Manager console, never here.
+  WhatsAppToken:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: surfira/whatsapp/access-token
+      Description: Permanent WhatsApp Cloud API access token, as plain text (not JSON).
+
+  # ---- Booking API ----
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [POST]
+        AllowHeaders: [content-type]
+        MaxAge: 3600
+      # The endpoint is public and sends messages, so bursts from bots are cut off here.
+      DefaultRouteSettings:
+        ThrottlingRateLimit: 2
+        ThrottlingBurstLimit: 10
+
+  BookingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: surfira-booking-api
+      CodeUri: ../backend/booking-api/target/booking-api-lambda.zip
+      Handler: com.surfira.booking.BookingHandler::handleRequest
+      MemorySize: 1024
+      Timeout: 15
+      Role: !GetAtt BookingRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref BookingLogs
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref BookingsTable
+          QUEUE_URL: !Ref NotificationQueue
+      Events:
+        CreateBooking:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /bookings
+
+  BookingRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: surfira-backend-booking-api
+      AssumeRolePolicyDocument: &lambdaTrust
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: booking-api
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt BookingsTable.Arn
+              - Effect: Allow
+                Action: sqs:SendMessage
+                Resource: !GetAtt NotificationQueue.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt BookingLogs.Arn
+
+  BookingLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /surfira/booking-api
+      RetentionInDays: 30
+
+  # ---- Notification worker ----
+  WorkerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: surfira-notification-worker
+      CodeUri: ../backend/notification-worker/target/notification-worker-lambda.zip
+      Handler: com.surfira.notification.handler.LambdaHandler::handleRequest
+      MemorySize: 512
+      Timeout: 50
+      Role: !GetAtt WorkerRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref WorkerLogs
+      Environment:
+        Variables:
+          SURFIRA_STAFF_EMAIL: !Ref StaffEmail
+          SURFIRA_EMAIL_FROM_ADDRESS: !Sub bookings@${Domain}
+          SURFIRA_WHATSAPP_ENABLED: !Ref WhatsAppEnabled
+          WHATSAPP_PHONE_NUMBER_ID: !Ref WhatsAppPhoneNumberId
+          WHATSAPP_API_VERSION: !Ref WhatsAppApiVersion
+      Events:
+        Queue:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt NotificationQueue.Arn
+            BatchSize: 1
+            FunctionResponseTypes: [ReportBatchItemFailures]
+            ScalingConfig:
+              MaximumConcurrency: 2
+
+  WorkerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: surfira-backend-notification-worker
+      AssumeRolePolicyDocument: *lambdaTrust
+      Policies:
+        - PolicyName: notification-worker
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+                Resource: !GetAtt BookingsTable.Arn
+              - Effect: Allow
+                Action:
+                  - sqs:ReceiveMessage
+                  - sqs:DeleteMessage
+                  - sqs:GetQueueAttributes
+                  - sqs:ChangeMessageVisibility
+                Resource: !GetAtt NotificationQueue.Arn
+              # In the SES sandbox SES also checks the recipient's identity, so the limit is the sender.
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource:
+                  - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/*
+                  - !Sub arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:configuration-set/${EmailConfigurationSet}
+                Condition:
+                  StringEquals:
+                    ses:FromAddress: !Sub bookings@${Domain}
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref WhatsAppToken
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt WorkerLogs.Arn
+
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /surfira/notification-worker
+      RetentionInDays: 30
+
+  # ---- Alarms, emailed to staff ----
+  AlarmTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: surfira-alarms
+      Subscription:
+        - { Protocol: email, Endpoint: !Ref StaffEmail }
+
+  BookingErrorFilter:
+    Type: AWS::Logs::MetricFilter
+    Properties:
+      LogGroupName: !Ref BookingLogs
+      FilterPattern: '"booking.error"'
+      MetricTransformations:
+        - { MetricNamespace: Surfira/Bookings, MetricName: Errors, MetricValue: '1' }
+
+  BookingErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: surfira-booking-api-errors
+      AlarmDescription: A booking could not be saved or queued. The customer was asked to use WhatsApp instead.
+      Namespace: Surfira/Bookings
+      MetricName: Errors
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  BookingCrashAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: surfira-booking-api-crashes
+      AlarmDescription: The booking API crashed or timed out.
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref BookingFunction }
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  DeadLetterAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: surfira-notifications-dead-letter
+      AlarmDescription: A booking notification could not be processed and is in booking-notifications-dlq.
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - { Name: QueueName, Value: !GetAtt NotificationDeadLetterQueue.QueueName }
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+  AlertFailedAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: surfira-staff-alert-failed
+      AlarmDescription: A notification failed and the alert email to staff failed too.
+      Namespace: Surfira/Notifications
+      MetricName: AlertFailed
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!Ref AlarmTopic]
+
+Outputs:
+  BookingApiUrl:
+    Description: Set as PUBLIC_BOOKING_API_URL in Amplify.
+    Value: !Sub https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}
+  DkimName1: { Value: !GetAtt EmailIdentity.DkimDNSTokenName1 }
+  DkimValue1: { Value: !GetAtt EmailIdentity.DkimDNSTokenValue1 }
+  DkimName2: { Value: !GetAtt EmailIdentity.DkimDNSTokenName2 }
+  DkimValue2: { Value: !GetAtt EmailIdentity.DkimDNSTokenValue2 }
+  DkimName3: { Value: !GetAtt EmailIdentity.DkimDNSTokenName3 }
+  DkimValue3: { Value: !GetAtt EmailIdentity.DkimDNSTokenValue3 }

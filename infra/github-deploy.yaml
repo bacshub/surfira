@@ -1,0 +1,142 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: SURFIRA - lets GitHub Actions on the main branch deploy the backend, without stored AWS keys. Created once by hand.
+
+Parameters:
+  Repository:
+    Type: String
+    Default: bacshub/surfira
+  Branch:
+    Type: String
+    Default: main
+
+Resources:
+  GitHub:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  Artifacts:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub surfira-deploy-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - { Id: expire-old-builds, Status: Enabled, ExpirationInDays: 90 }
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: surfira-github-deploy
+      Description: Used by GitHub Actions to deploy the surfira-backend stack.
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHub }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${Repository}:ref:refs/heads/${Branch}
+      Policies:
+        - PolicyName: deploy-surfira-backend
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Stack
+                Effect: Allow
+                Action: cloudformation:*
+                Resource:
+                  - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/surfira-backend/*
+                  - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:aws:transform/Serverless-2016-10-31
+              - Sid: Builds
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject, s3:ListBucket, s3:GetBucketLocation]
+                Resource: [!GetAtt Artifacts.Arn, !Sub '${Artifacts.Arn}/*']
+              - Sid: SurfiraResources
+                Effect: Allow
+                Action: [lambda:*, dynamodb:*, sqs:*, sns:*, logs:*, cloudwatch:*, secretsmanager:*]
+                Resource:
+                  - !Sub arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:surfira-*
+                  - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/surfira-*
+                  - !Sub arn:${AWS::Partition}:sqs:${AWS::Region}:${AWS::AccountId}:booking-notifications*
+                  - !Sub arn:${AWS::Partition}:sns:${AWS::Region}:${AWS::AccountId}:surfira-*
+                  - !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/surfira/*
+                  - !Sub arn:${AWS::Partition}:cloudwatch:${AWS::Region}:${AWS::AccountId}:alarm:surfira-*
+                  - !Sub arn:${AWS::Partition}:secretsmanager:${AWS::Region}:${AWS::AccountId}:secret:surfira/*
+              - Sid: NeverReadSecrets
+                Effect: Deny
+                Action: secretsmanager:GetSecretValue
+                Resource: '*'
+              - Sid: Shared   # these actions can't be limited to a named resource
+                Effect: Allow
+                Action:
+                  - lambda:*EventSourceMapping*
+                  - lambda:TagResource
+                  - lambda:ListTags
+                  - logs:DescribeLogGroups
+                  - cloudwatch:DescribeAlarms
+                  - cloudformation:ValidateTemplate
+                Resource: '*'
+              - Sid: Email
+                Effect: Allow
+                Action:
+                  - ses:CreateEmailIdentity
+                  - ses:GetEmailIdentity
+                  - ses:DeleteEmailIdentity
+                  - ses:PutEmailIdentity*
+                  - ses:CreateConfigurationSet
+                  - ses:GetConfigurationSet
+                  - ses:DeleteConfigurationSet
+                  - ses:DescribeConfigurationSet
+                  - ses:PutConfigurationSet*
+                  - ses:UpdateConfigurationSet*
+                  - ses:TagResource
+                  - ses:UntagResource
+                  - ses:ListTagsForResource
+                Resource: '*'
+              - Sid: Api
+                Effect: Allow
+                Action: apigateway:*
+                Resource: !Sub arn:${AWS::Partition}:apigateway:${AWS::Region}::/*
+              - Sid: StaffEmailSetting
+                Effect: Allow
+                Action: [ssm:GetParameter, ssm:GetParameters]
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/surfira/*
+              - Sid: FunctionRoles
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:GetRole
+                  - iam:UpdateRole
+                  - iam:DeleteRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:ListRolePolicies
+                  - iam:ListAttachedRolePolicies
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/surfira-backend-*
+              - Sid: PassFunctionRoles
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/surfira-backend-*
+                Condition:
+                  StringEquals:
+                    iam:PassedToService: lambda.amazonaws.com
+
+Outputs:
+  DeployRoleArn:
+    Description: Set as the repository variable AWS_DEPLOY_ROLE_ARN on GitHub.
+    Value: !GetAtt DeployRole.Arn
+  ArtifactsBucket:
+    Description: Set as the repository variable AWS_DEPLOY_BUCKET on GitHub.
+    Value: !Ref Artifacts

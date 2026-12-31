@@ -19,6 +19,7 @@
 
   <modules>
     <module>notification-worker</module>
+    <module>booking-api</module>
   </modules>
 
   <properties>

@@ -82,6 +82,11 @@ header.site .btn-small { padding: .5rem 1.2rem; font-size: .95rem; }
 .booking-form input, .booking-form select { font: inherit; font-weight: 400; padding: .7rem .8rem; border: 1px solid #c5d3d8; border-radius: 8px; background: white; }
 .booking-form input:focus, .booking-form select:focus { outline: 2px solid var(--ocean); outline-offset: 1px; }
 .booking-form button { border: 0; cursor: pointer; font: inherit; font-weight: 600; align-self: flex-start; }
+.booking-form .check { flex-direction: row; align-items: center; font-weight: 400; }
+.booking-form button:disabled { opacity: .6; cursor: default; }
+.booking-form .extra { position: absolute; left: -9999px; }
+.form-error { margin: 0; color: #b3261e; font-weight: 600; }
+.form-error[hidden] { display: none; }
 .small { font-size: .85rem; margin: 0; }
 .booking-form[hidden], .booking-send[hidden] { display: none; }
 .booking-send { margin-top: 1.5rem; text-align: left; }

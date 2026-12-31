@@ -11,7 +11,7 @@ Java backend for SURFIRA booking notifications. Design documents:
 | Module | What it does | Status |
 | --- | --- | --- |
 | `notification-worker` | AWS Lambda that reads the `booking-notifications` SQS queue and sends booking emails (SES) and WhatsApp messages (Meta Cloud API) | Built |
-| `booking-api` | `POST /bookings`: validates and saves a booking, queues its notifications | Not started |
+| `booking-api` | AWS Lambda behind `POST /bookings`: validates and saves a booking, queues its notifications | Built |
 
 ## Requirements
 
@@ -26,7 +26,8 @@ Java backend for SURFIRA booking notifications. Design documents:
 ```
 
 This compiles, runs the unit tests and the integration tests, and builds
-`notification-worker/target/notification-worker-lambda.zip`, the file to upload to Lambda.
+`notification-worker/target/notification-worker-lambda.zip` and `booking-api/target/booking-api-lambda.zip`,
+the files that run on Lambda.
 
 Test coverage (JaCoCo) is written to `notification-worker/target/site/jacoco/index.html`.
 
@@ -108,9 +109,28 @@ and recorded as `SKIPPED`. Dev mode needs no environment variables.
 SPRING_PROFILES_ACTIVE=dev
 ```
 
-## Still to do before going live
+## Booking API
 
-- Buy and verify the domain in SES, then set `SURFIRA_EMAIL_FROM_ADDRESS`.
-- Register a new WhatsApp sending number with the Cloud API, and get the two templates
-  (`booking_received_customer`, `booking_alert_staff`) approved.
-- Create the AWS resources (table, queue and dead-letter queue, Lambda, alarms) and the booking API.
+`POST /bookings` takes JSON with `requestId` (a UUID made by the form), `course`, `name`, `phone`, `email`,
+`date` (`YYYY-MM-DD`) and `whatsappConsent`. It answers `201` with `bookingId`, `400` with a message per
+field in `errors`, or `503` if the booking couldn't be saved or queued. Sending the same `requestId` and
+date again never books twice. If the API can't be reached, the form falls back to WhatsApp.
+
+The course list is in `BookingValidator.java` and must match `courses` in `src/data/site.js`.
+
+## Deployment
+
+`.github/workflows/backend.yml` tests every pull request. On `main` it also deploys `infra/backend.yaml`
+(everything the backend needs in AWS, Mumbai region) as the stack `surfira-backend`.
+
+One-time setup:
+
+1. Create the SSM parameter `/surfira/staff-email` (type String) with the staff inbox.
+2. Create the CloudFormation stack `surfira-github-deploy` from `infra/github-deploy.yaml`.
+3. Set the GitHub repository variables `AWS_DEPLOY_ROLE_ARN` and `AWS_DEPLOY_BUCKET` from its outputs.
+4. After the first deployment, add the three DKIM records from the `surfira-backend` outputs to the
+   domain's DNS, and set `PUBLIC_BOOKING_API_URL` in Amplify to the `BookingApiUrl` output.
+
+To switch WhatsApp on, put the access token in the secret `surfira/whatsapp/access-token`, set the
+repository variables `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` and `WHATSAPP_ENABLED=true`, and
+run the Backend workflow again.
