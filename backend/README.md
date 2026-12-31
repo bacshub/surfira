@@ -136,4 +136,5 @@ The website runs on Amplify at `www.surfira.co`. GoDaddy can't point the bare do
 
 To switch WhatsApp on, put the access token in the secret `surfira/whatsapp/access-token`, set the
 repository variables `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` and `WHATSAPP_ENABLED=true`, and
-run the Backend workflow again.
+run the Backend workflow again. Then set `PUBLIC_WHATSAPP_ENABLED=true` in Amplify and redeploy the
+website, so the booking form offers customers a WhatsApp message.
