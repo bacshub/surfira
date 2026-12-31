@@ -24,10 +24,6 @@ header.site nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
 header.site nav a { color: white; text-decoration: none; opacity: .85; }
 header.site nav a:hover, header.site nav a[aria-current='page'] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; }
 
-.hero { background: linear-gradient(160deg, var(--ocean) 0%, #1a7a8c 100%); color: white; padding-block: 5rem; text-align: center; }
-.hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin: 0 0 1rem; }
-.hero p { font-size: 1.2rem; max-width: 40rem; margin: 0 auto 2rem; opacity: .95; }
-
 .btn { display: inline-block; background: var(--sand); color: var(--ink); padding: .8rem 1.6rem; border-radius: 999px; font-weight: 600; text-decoration: none; }
 .btn:hover { filter: brightness(.95); }
 
@@ -102,3 +98,77 @@ header.site .btn-small { padding: .5rem 1.2rem; font-size: .95rem; }
 .slot-group h3 { margin: 0 0 .5rem; color: var(--ocean); }
 .slot-list { list-style: none; padding: 0; margin: 0; display: flex; gap: .75rem; flex-wrap: wrap; }
 .slot-list li { background: var(--ocean); color: white; padding: .55rem 1.1rem; border-radius: 999px; font-weight: 600; }
+
+/* Navigation over the homepage photo: see-through at the top, solid once scrolled. */
+header.site.overlay { position: fixed; inset: 0 0 auto; z-index: 10; background: linear-gradient(rgb(10 54 70 / .55), transparent); transition: background-color .25s; }
+header.site.overlay.scrolled { background: var(--ocean); box-shadow: 0 2px 12px rgb(0 0 0 / .15); }
+@media (max-width: 760px) { header.site.overlay { position: absolute; } }
+
+.btn-outline { background: transparent; color: white; box-shadow: inset 0 0 0 2px white; }
+.btn-outline:hover { background: rgb(255 255 255 / .12); filter: none; }
+.hero-actions { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+/* Homepage hero: full-screen photo, text on the open water to the right of the surfer. */
+.home-hero { position: relative; min-height: max(560px, 100svh); display: flex; align-items: center; color: white; padding: 5rem 0 9rem; overflow: hidden; }
+.home-hero-img, .cta-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.home-hero-img { object-position: 30% center; }
+.home-hero::after, .cta-band::after { content: ''; position: absolute; inset: 0; z-index: -1; }
+.home-hero::after { background: linear-gradient(90deg, rgb(10 54 70 / .05) 20%, rgb(10 54 70 / .7) 70%); }
+.home-hero, .cta-band { isolation: isolate; }
+.home-hero-text { display: flex; flex-direction: column; align-items: flex-start; padding-left: min(45%, 520px); }
+.home-hero-text h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.15; margin: 0 0 1rem; }
+.home-hero-text p { font-size: 1.2rem; max-width: 32rem; margin: 0 0 2rem; }
+.home-hero-text .hero-eyebrow { font-size: .85rem; margin-bottom: 1rem; }
+@media (max-width: 760px) {
+  .home-hero { align-items: flex-end; padding-bottom: 3rem; }
+  .home-hero::after { background: linear-gradient(180deg, rgb(10 54 70 / .1) 30%, rgb(10 54 70 / .85) 75%); }
+  .home-hero-text { padding-left: 0; }
+}
+
+/* Quick facts strip */
+.facts { background: var(--sand); }
+.facts ul { list-style: none; margin: 0 auto; padding-block: .9rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1.75rem; font-weight: 600; }
+.facts li + li::before { content: '·'; margin-right: 1.75rem; margin-left: -1rem; opacity: .5; }
+
+/* Philosophy: photo beside the text */
+.split { display: grid; gap: 2.5rem; align-items: center; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } }
+.split-img { width: 100%; height: 100%; max-height: 560px; object-fit: cover; border-radius: var(--radius); }
+.pillar-list { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: 1rem; }
+.pillar-list li { display: flex; gap: 1rem; align-items: flex-start; }
+.pillar-list span { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--ocean); color: var(--sand); display: grid; place-items: center; font-size: 1.2rem; }
+.pillar-list h3 { margin: 0; color: var(--ocean); }
+.pillar-list p { margin: .2rem 0 0; }
+
+/* Course cards with a photo on top */
+.price-card { padding: 0; overflow: hidden; gap: 0; }
+.price-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s; }
+.price-card:hover .price-photo { transform: scale(1.04); }
+.price-body { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; flex: 1; }
+.price-body .btn { margin-top: auto; }
+.pricing { padding-bottom: 1rem; }
+
+/* Time slots on a light sand band */
+.slots-band { background: #fbf1d9; }
+.slots-band .slots-title { margin-top: 0; color: var(--ocean); font-size: clamp(1.6rem, 3.5vw, 2.2rem); }
+
+/* Final call to action over the Ashwem photo */
+.cta-band { position: relative; color: white; text-align: center; padding-block: 7rem; overflow: hidden; }
+.cta-band::after { background: rgb(10 54 70 / .6); }
+.cta-text h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); margin: 0 0 .5rem; }
+.cta-text p { font-size: 1.15rem; margin: 0 0 2rem; }
+.cta-text .hero-actions { justify-content: center; }
+main:has(.cta-band) + footer.site { margin-top: 0; }
+
+/* Booking page: sunset photo fixed behind a frosted-glass form */
+.booking-bg { position: fixed; inset: 0; z-index: -1; }
+.booking-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 50%; }
+.booking-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(10 54 70 / .25), rgb(10 54 70 / .55)); }
+.booking-page h1 { text-shadow: 0 2px 12px rgb(0 0 0 / .35); }
+.booking-page h1, .booking-page > p, .booking-page > p a { color: white; }
+.booking-page h1 { margin-top: .5rem; }
+.glass { background: rgb(255 255 255 / .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 8px 32px rgb(0 0 0 / .25); }
+.booking-page .booking-form, .booking-page .booking-send { max-width: 520px; margin-inline: auto; }
+.form-logo { align-self: center; height: auto; }
+main:has(.booking-bg) + footer.site { margin-top: 1.5rem; background: rgb(10 54 70 / .85); }
+@media (prefers-reduced-motion: reduce) { .price-photo, header.site.overlay { transition: none; } }

@@ -1,42 +1,78 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import { pricing, formatPrice, slots } from '../data/site.js';
+import { pricing, formatPrice, slots, whatsapp, whatsappPhone } from '../data/site.js';
+import hero from '../assets/images/hero-green-wave.jpg';
+import coach from '../assets/images/coach-popup-lesson.jpg';
+import ashwem from '../assets/images/ashwem-family-lesson.jpg';
+import course1 from '../assets/images/course-1-day.jpg';
+import course3 from '../assets/images/course-3-day.jpg';
+import course5 from '../assets/images/course-5-day.jpg';
+import course7 from '../assets/images/course-7-day.jpg';
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+// One photo per course, matched by number of days.
+const coursePhotos = {
+  1: { src: course1, alt: 'A smiling beginner walks into the sea beside a blue soft-top board' },
+  3: { src: course3, alt: 'A SURFIRA coach gets a surfboard ready on the beach' },
+  5: { src: course5, alt: 'A surfer rides the white water in a low, steady stance' },
+  7: { src: course7, alt: 'A young surfer rides along the face of a green wave' },
+};
+const facts = ['3-hour sessions', 'Board & rash vest included', 'Beginners welcome', 'Ashwem Beach, Goa'];
 ---
 
-<Layout title="SURFIRA">
-  <section class="hero">
-    <div class="container">
+<Layout title="SURFIRA" overlay>
+  <section class="home-hero">
+    <Image
+      class="home-hero-img"
+      src={hero}
+      alt="A surfer rides a calm green wave at Ashwem Beach"
+      widths={[800, 1400, 2000, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="container home-hero-text">
       <p class="eyebrow hero-eyebrow">Surf school · Ashwem Beach, Goa · Est. 2026</p>
       <h1>Where the ocean meets mindful movement</h1>
       <p>Ride the current. Find your balance. Surf coaching for first-timers and seasoned riders alike.</p>
-      <a class="btn" href={`${base}/courses/`}>Book your first lesson</a>
+      <div class="hero-actions">
+        <a class="btn" href={`${base}/book/`}>Book a lesson</a>
+        <a class="btn btn-outline" href={`${base}/courses/`}>See courses</a>
+      </div>
     </div>
   </section>
 
+  <div class="facts">
+    <ul class="container">
+      {facts.map((f) => <li>{f}</li>)}
+    </ul>
+  </div>
+
   <section class="philosophy">
-    <div class="container">
-      <p class="eyebrow">Our philosophy</p>
-      <h2>Surfing isn't just a sport. It's a journey.</h2>
-      <p class="lead">
-        SURFIRA is where the rhythm of the ocean meets mindful movement. We guide beginners and seasoned riders alike
-        into deeper harmony with the sea.
-      </p>
-      <div class="grid pillars">
-        <div class="card">
-          <h3>Flow</h3>
-          <p>Move with the ocean's currents, not against them. Every session starts with reading the water.</p>
-        </div>
-        <div class="card">
-          <h3>Freedom</h3>
-          <p>From your very first wave to refining your style, personalized coaching meets you where you are.</p>
-        </div>
-        <div class="card">
-          <h3>Alignment</h3>
-          <p>Balance on the board and off it, in a supportive community that shares the stoke.</p>
-        </div>
+    <div class="container split">
+      <Image
+        class="split-img"
+        src={coach}
+        alt="A SURFIRA coach shows a student the pop-up on a board on the sand"
+        widths={[600, 900, 1200]}
+        sizes="(min-width: 900px) 540px, 100vw"
+      />
+      <div>
+        <p class="eyebrow">Our philosophy</p>
+        <h2>Surfing isn't just a sport. It's a journey.</h2>
+        <p class="lead">
+          SURFIRA is where the rhythm of the ocean meets mindful movement. We guide beginners and seasoned riders alike
+          into deeper harmony with the sea.
+        </p>
+        <ul class="pillar-list">
+          <li><span aria-hidden="true">〰</span><div><h3>Flow</h3><p>Move with the ocean's currents, not against them. Every session starts with reading the water.</p></div></li>
+          <li><span aria-hidden="true">✦</span><div><h3>Freedom</h3><p>From your very first wave to refining your style, personalized coaching meets you where you are.</p></div></li>
+          <li><span aria-hidden="true">◎</span><div><h3>Alignment</h3><p>Balance on the board and off it, in a supportive community that shares the stoke.</p></div></li>
+        </ul>
+        <p><a href={`${base}/about/`}>Read our story →</a></p>
       </div>
-      <p><a href={`${base}/about/`}>Read our story →</a></p>
     </div>
   </section>
 
@@ -46,15 +82,27 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <h2>Pick your course</h2>
       <p class="lead">Board, rash vest and coaching included in every course.</p>
       <div class="grid price-grid">
-        {pricing.map((p) => (
-          <div class="card price-card">
-            <h3>{p.name}</h3>
-            <p class="price">{formatPrice(p.price)}</p>
-            <a class="btn" href={p.course ? `${base}/book/?course=${p.course}` : `${base}/book/`}>Book</a>
-          </div>
-        ))}
+        {pricing.map((p) => {
+          const photo = coursePhotos[p.days as keyof typeof coursePhotos];
+          return (
+            <div class="card price-card">
+              {photo && (
+                <Image class="price-photo" src={photo.src} alt={photo.alt} widths={[400, 700]} sizes="(min-width: 900px) 260px, 100vw" />
+              )}
+              <div class="price-body">
+                <h3>{p.name}</h3>
+                <p class="price">{formatPrice(p.price)}</p>
+                <a class="btn" href={p.course ? `${base}/book/?course=${p.course}` : `${base}/book/`}>Book</a>
+              </div>
+            </div>
+          );
+        })}
       </div>
+    </div>
+  </section>
 
+  <section class="slots-band">
+    <div class="container">
       <h2 class="slots-title">Daily time slots</h2>
       <p class="muted">Each session is 3 hours. Choose the slot that suits you.</p>
       <div class="slot-groups">
@@ -70,9 +118,21 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     </div>
   </section>
 
-  <section>
-    <div class="container">
-      <div class="placeholder">Photo placeholder: a hero shot of a lesson in the water</div>
+  <section class="cta-band">
+    <Image
+      class="cta-img"
+      src={ashwem}
+      alt="A family learns to surf together in the waves at Ashwem Beach, with palm trees on the shore"
+      widths={[800, 1400, 2000]}
+      sizes="100vw"
+    />
+    <div class="container cta-text">
+      <h2>Ready to catch your first wave?</h2>
+      <p>Join us at Ashwem Beach, Goa. Morning and evening sessions, every day.</p>
+      <div class="hero-actions">
+        <a class="btn" href={`${base}/book/`}>Book now</a>
+        <a class="btn btn-outline" href={whatsapp(whatsappPhone)} target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
     </div>
   </section>
 </Layout>

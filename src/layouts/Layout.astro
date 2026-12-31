@@ -7,9 +7,11 @@ interface Props {
   description?: string;
   /** Hide the top navigation bar, for pages that show the logo on their own. */
   bare?: boolean;
+  /** Show the navigation bar over the page's first photo; it turns solid once you scroll. */
+  overlay?: boolean;
 }
 
-const { title, description = 'SURFIRA surf school: where the rhythm of the ocean meets mindful movement.', bare = false } = Astro.props;
+const { title, description = 'SURFIRA surf school: where the rhythm of the ocean meets mindful movement.', bare = false, overlay = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const links = [
   { href: '/', label: 'Home' },
@@ -31,7 +33,7 @@ const current = Astro.url.pathname.replace(base, '') || '/';
   </head>
   <body>
     {!bare && (
-    <header class="site">
+    <header class:list={['site', { overlay }]}>
       <div class="container">
         <a class="brand" href={`${base}/`}>SURFIRA</a>
         <nav aria-label="Main">
@@ -42,6 +44,15 @@ const current = Astro.url.pathname.replace(base, '') || '/';
         <a class="btn btn-small" href={`${base}/courses/`}>Book a lesson</a>
       </div>
     </header>
+    )}
+    {!bare && overlay && (
+      <script>
+        // Give the see-through navigation bar a solid background once the page has scrolled.
+        const header = document.querySelector('header.site.overlay');
+        const update = () => header?.classList.toggle('scrolled', window.scrollY > 40);
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+      </script>
     )}
     <main>
       <slot />
