@@ -140,12 +140,6 @@ header.site.overlay.scrolled { background: var(--ocean); box-shadow: 0 2px 12px 
 .pillar-list h3 { margin: 0; color: var(--ocean); }
 .pillar-list p { margin: .2rem 0 0; }
 
-/* Course cards with a photo on top */
-.price-card { padding: 0; overflow: hidden; gap: 0; }
-.price-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s; }
-.price-card:hover .price-photo { transform: scale(1.04); }
-.price-body { padding: 1.25rem 1.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; flex: 1; }
-.price-body .btn { margin-top: auto; }
 .pricing { padding-bottom: 1rem; }
 
 /* Time slots on a light sand band */
@@ -171,4 +165,4 @@ main:has(.cta-band) + footer.site { margin-top: 0; }
 .booking-page .booking-form, .booking-page .booking-send { max-width: 520px; margin-inline: auto; }
 .form-logo { align-self: center; height: auto; }
 main:has(.booking-bg) + footer.site { margin-top: 1.5rem; background: rgb(10 54 70 / .85); }
-@media (prefers-reduced-motion: reduce) { .price-photo, header.site.overlay { transition: none; } }
+@media (prefers-reduced-motion: reduce) { header.site.overlay { transition: none; } }

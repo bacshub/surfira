@@ -5,20 +5,9 @@ import { pricing, formatPrice, slots, whatsapp, whatsappPhone } from '../data/si
 import hero from '../assets/images/hero-green-wave.jpg';
 import coach from '../assets/images/coach-popup-lesson.jpg';
 import ashwem from '../assets/images/ashwem-family-lesson.jpg';
-import course1 from '../assets/images/course-1-day.jpg';
-import course3 from '../assets/images/course-3-day.jpg';
-import course5 from '../assets/images/course-5-day.jpg';
-import course7 from '../assets/images/course-7-day.jpg';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// One photo per course, matched by number of days.
-const coursePhotos = {
-  1: { src: course1, alt: 'A smiling beginner walks into the sea beside a blue soft-top board' },
-  3: { src: course3, alt: 'A SURFIRA coach gets a surfboard ready on the beach' },
-  5: { src: course5, alt: 'A surfer rides the white water in a low, steady stance' },
-  7: { src: course7, alt: 'A young surfer rides along the face of a green wave' },
-};
 const facts = ['3-hour sessions', 'Board & rash vest included', 'Beginners welcome', 'Ashwem Beach, Goa'];
 ---
 
@@ -82,21 +71,13 @@ const facts = ['3-hour sessions', 'Board & rash vest included', 'Beginners welco
       <h2>Pick your course</h2>
       <p class="lead">Board, rash vest and coaching included in every course.</p>
       <div class="grid price-grid">
-        {pricing.map((p) => {
-          const photo = coursePhotos[p.days as keyof typeof coursePhotos];
-          return (
-            <div class="card price-card">
-              {photo && (
-                <Image class="price-photo" src={photo.src} alt={photo.alt} widths={[400, 700]} sizes="(min-width: 900px) 260px, 100vw" />
-              )}
-              <div class="price-body">
-                <h3>{p.name}</h3>
-                <p class="price">{formatPrice(p.price)}</p>
-                <a class="btn" href={p.course ? `${base}/book/?course=${p.course}` : `${base}/book/`}>Book</a>
-              </div>
-            </div>
-          );
-        })}
+        {pricing.map((p) => (
+          <div class="card price-card">
+            <h3>{p.name}</h3>
+            <p class="price">{formatPrice(p.price)}</p>
+            <a class="btn" href={p.course ? `${base}/book/?course=${p.course}` : `${base}/book/`}>Book</a>
+          </div>
+        ))}
       </div>
     </div>
   </section>
