@@ -131,6 +131,9 @@ One-time setup:
 4. After the first deployment, add the three DKIM records from the `surfira-backend` outputs to the
    domain's DNS, and set `PUBLIC_BOOKING_API_URL` in Amplify to the `BookingApiUrl` output.
 
+The website runs on Amplify at `www.surfira.co`. GoDaddy can't point the bare domain at Amplify, so
+`surfira.co` is forwarded to `https://www.surfira.co` there.
+
 To switch WhatsApp on, put the access token in the secret `surfira/whatsapp/access-token`, set the
 repository variables `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_API_VERSION` and `WHATSAPP_ENABLED=true`, and
 run the Backend workflow again.
