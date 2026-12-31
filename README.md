@@ -3,7 +3,8 @@ SURFIRA is where the rhythm of the ocean meets mindful movement. Born from a lov
 
 ## Website
 
-The site is built with [Astro](https://astro.build) and deployed to GitHub Pages.
+The site is built with [Astro](https://astro.build). Every push to `main` deploys it to AWS Amplify
+(`www.surfira.co`), and to GitHub Pages as a fallback. For the backend, see [backend/README.md](backend/README.md).
 
 ```sh
 npm install      # once
@@ -11,7 +12,7 @@ npm run dev      # local preview at http://localhost:4321/surfira/
 npm run build    # production build into dist/
 ```
 
-Pages live in `src/pages/`, shared header and footer in `src/layouts/Layout.astro`, and colors and styles in `src/styles/global.css`. Text marked "Placeholder" still needs real content.
+Pages live in `src/pages/`, shared header and footer in `src/layouts/Layout.astro`, and colors and styles in `src/styles/global.css`.
 
 ### Using React
 

@@ -3,8 +3,9 @@ Description: SURFIRA - lets GitHub Actions on the main branch deploy the backend
 
 Parameters:
   Repository:
+    Description: owner@owner-id/repo@repo-id. GitHub puts these permanent IDs in the identity of repositories created since mid-2026.
     Type: String
-    Default: bacshub/surfira
+    Default: bacshub@63426703/surfira@1492372016
   Branch:
     Type: String
     Default: main

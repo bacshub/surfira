@@ -4,6 +4,8 @@ import { courses, bookingRecipients } from '../data/site.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Address of the booking API. Without it (as on GitHub Pages) bookings go through WhatsApp only.
 const online = Boolean(import.meta.env.PUBLIC_BOOKING_API_URL);
+// Set to "true" once the backend sends WhatsApp messages; until then customers aren't offered one.
+const whatsappOn = import.meta.env.PUBLIC_WHATSAPP_ENABLED === 'true';
 ---
 
 <Layout title="Book a course" bare>
@@ -39,10 +41,12 @@ const online = Boolean(import.meta.env.PUBLIC_BOOKING_API_URL);
       </label>
       {online && (
         <>
-        <label class="check">
-          <input name="whatsappConsent" type="checkbox" />
-          <span>Also send my booking confirmation on WhatsApp</span>
-        </label>
+        {whatsappOn && (
+          <label class="check">
+            <input name="whatsappConsent" type="checkbox" />
+            <span>Also send my booking details on WhatsApp</span>
+          </label>
+        )}
         <div class="extra" aria-hidden="true">
           <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
         </div>
